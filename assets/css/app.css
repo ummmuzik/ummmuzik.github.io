@@ -1050,11 +1050,14 @@ body[data-route="login"] .wrap { padding-left: 0; padding-right: 0; }
 
 .sec-title {
   margin: 0 0 12px;
+  /* 폼 안에 들어가면 폼의 gap 이 간격을 만든다 */
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--fg-dim);
 }
+
+.form > .sec-title { margin-bottom: 0; }
 
 .admin { display: grid; gap: 28px; }
 
@@ -1066,6 +1069,7 @@ body[data-route="login"] .wrap { padding-left: 0; padding-right: 0; }
   gap: 8px;
 }
 
+/* 눌러서 그 회원 화면으로 들어간다 */
 .member {
   display: flex;
   align-items: center;
@@ -1075,7 +1079,39 @@ body[data-route="login"] .wrap { padding-left: 0; padding-right: 0; }
   border: 0;
   border-radius: 0;
   background: var(--bg-soft);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
+
+.member:hover { background: #eaedf1; }
+
+/* 회원 한 명 화면 */
+.member-head { display: grid; gap: 6px; }
+
+.member-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.member-sub {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--fg-dim);
+}
+
+.btn-danger {
+  background: var(--bad);
+  border-color: transparent;
+  color: #fff;
+}
+
+.btn-danger:hover { background: #a81f1f; border-color: transparent; }
 
 .member-who { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .member-nick { font-weight: 600; }

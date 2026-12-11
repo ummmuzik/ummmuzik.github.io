@@ -1,9 +1,14 @@
 /*
- * 관리자만 호출할 수 있는 계정 생성 함수.
+ * 관리자만 호출할 수 있는 계정 관리 함수.
  *
  * 관리자 키(service_role)는 정적 사이트에 둘 수 없으므로 여기에만 둔다.
  * 호출자의 토큰으로 profiles.role 을 확인해 관리자인지 먼저 검사한 뒤,
- * 관리자 키로 계정을 만들고 profiles 행을 넣는다.
+ * 관리자 키로 일을 한다.
+ *
+ *   action 없음 / 'create'  — 계정 만들기 { username, password, nickname, role }
+ *   action 'nickname'       — 닉네임 바꾸기 { id, nickname }
+ *   action 'password'       — 비밀번호 새로 정하기 { id, password }
+ *   action 'delete'         — 계정 지우기 { id }
  *
  * 배포:  supabase functions deploy admin-create-user
  */
@@ -60,7 +65,7 @@ Deno.serve(async (req) => {
     .eq('id', user.id)
     .maybeSingle();
   if (!me || me.role !== 'admin') {
-    return json({ error: '관리자만 계정을 만들 수 있습니다.' }, 403, origin);
+    return json({ error: '관리자만 할 수 있습니다.' }, 403, origin);
   }
 
   // 3) 입력 검사
@@ -70,6 +75,50 @@ Deno.serve(async (req) => {
   } catch {
     return json({ error: '잘못된 요청입니다.' }, 400, origin);
   }
+
+  const action = String(body.action ?? 'create');
+
+  /* ---------- 이미 있는 회원 손보기 ---------- */
+
+  if (action === 'nickname' || action === 'password' || action === 'delete') {
+    const id = String(body.id ?? '');
+    if (!id) return json({ error: '어떤 회원인지 알 수 없습니다.' }, 400, origin);
+
+    const { data: target } = await admin
+      .from('profiles')
+      .select('id, username, nickname, role')
+      .eq('id', id)
+      .maybeSingle();
+    if (!target) return json({ error: '없는 회원입니다.' }, 404, origin);
+
+    if (action === 'nickname') {
+      const nickname = String(body.nickname ?? '').trim();
+      if (!nickname) return json({ error: '닉네임을 입력해 주세요.' }, 400, origin);
+      if (nickname.length > 40) return json({ error: '닉네임은 40자까지입니다.' }, 400, origin);
+
+      const res = await admin.from('profiles').update({ nickname }).eq('id', id);
+      if (res.error) return json({ error: res.error.message }, 400, origin);
+      return json({ ok: true, id, nickname }, 200, origin);
+    }
+
+    if (action === 'password') {
+      const password = String(body.password ?? '');
+      if (password.length < 6) return json({ error: '비밀번호는 6자 이상이어야 합니다.' }, 400, origin);
+
+      const res = await admin.auth.admin.updateUserById(id, { password });
+      if (res.error) return json({ error: res.error.message }, 400, origin);
+      return json({ ok: true, id }, 200, origin);
+    }
+
+    // delete — 자기 계정은 지울 수 없다(관리자가 사라져 버린다)
+    if (id === user.id) return json({ error: '자기 계정은 지울 수 없습니다.' }, 400, origin);
+
+    const res = await admin.auth.admin.deleteUser(id);
+    if (res.error) return json({ error: res.error.message }, 400, origin);
+    return json({ ok: true, id, username: target.username }, 200, origin);
+  }
+
+  if (action !== 'create') return json({ error: '알 수 없는 요청입니다.' }, 400, origin);
 
   const username = String(body.username ?? '').trim().toLowerCase();
   const password = String(body.password ?? '');

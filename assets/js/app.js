@@ -794,6 +794,131 @@
     teardown.push(function () { window.Player.unsubscribe(sub); });
   }
 
+  /* ---------- 회원 한 명 (관리자) ---------- */
+
+  async function renderMember(id) {
+    var auth = window.Auth.state();
+    if (!auth.signedIn) { location.replace('#/login'); return; }
+
+    if (!auth.isAdmin) {
+      view.appendChild(el('p', 'state', '관리자만 볼 수 있습니다.'));
+      view.classList.add('is-centered');
+      return;
+    }
+
+    var member;
+    try {
+      member = await window.DB.getProfile(id);
+    } catch (err) {
+      view.appendChild(el('p', 'state', '회원을 불러오지 못했습니다.'));
+      view.classList.add('is-centered');
+      return;
+    }
+    if (route().name !== 'member') return;   // 불러오는 사이에 화면이 바뀜
+
+    if (!member) {
+      view.appendChild(el('p', 'state', '없는 회원입니다.'));
+      view.classList.add('is-centered');
+      return;
+    }
+
+    view.appendChild(document.getElementById('tpl-member').content.cloneNode(true));
+
+    var notice = document.getElementById('notice');
+    var nickView = document.getElementById('m-nick-view');
+    var idView = document.getElementById('m-id');
+    var roleView = document.getElementById('m-role');
+    var nickForm = document.getElementById('m-nick-form');
+    var nick = document.getElementById('m-nick');
+    var nickSave = document.getElementById('m-nick-save');
+    var pwForm = document.getElementById('m-pw-form');
+    var pw = document.getElementById('m-pw');
+    var pwSave = document.getElementById('m-pw-save');
+    var del = document.getElementById('m-delete');
+
+    var isMe = auth.user && auth.user.id === member.id;
+
+    nickView.textContent = member.nickname || '';
+    idView.textContent = '@' + member.username;
+    roleView.textContent = member.role === 'admin' ? '관리자' : '일반';
+    roleView.classList.toggle('is-admin', member.role === 'admin');
+    nick.value = member.nickname || '';
+    document.title = (member.nickname || member.username) + ' · ummjjutube';
+
+    if (isMe) {
+      // 자기 계정을 지우면 관리자가 사라진다
+      del.disabled = true;
+      document.getElementById('m-delete-note').textContent = '자기 계정은 여기서 지울 수 없습니다.';
+    }
+
+    function say(kind, msg) {
+      notice.className = 'notice notice-' + kind;
+      notice.textContent = msg;
+      notice.hidden = false;
+    }
+
+    nickForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      notice.hidden = true;
+
+      var next = nick.value.trim();
+      if (!next) return say('bad', '닉네임을 입력해 주세요.');
+      if (next === member.nickname) return say('warn', '닉네임이 그대로입니다.');
+
+      nickSave.disabled = true;
+      nickSave.textContent = '...';
+      try {
+        await window.DB.setNickname(member.id, next);
+        member.nickname = next;
+        nickView.textContent = next;
+        document.title = next + ' · ummjjutube';
+        say('ok', '닉네임을 “' + next + '” 로 바꿨습니다.');
+      } catch (err) {
+        say('bad', err && err.message ? err.message : '닉네임을 바꾸지 못했습니다.');
+      } finally {
+        nickSave.disabled = false;
+        nickSave.textContent = 'SAVE';
+      }
+    });
+
+    pwForm.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      notice.hidden = true;
+
+      if (pw.value.length < 6) return say('bad', '비밀번호는 6자 이상이어야 합니다.');
+
+      pwSave.disabled = true;
+      pwSave.textContent = '...';
+      try {
+        await window.DB.setPassword(member.id, pw.value);
+        say('ok', '새 비밀번호를 정했습니다. 본인에게 알려 주세요.');
+        pw.value = '';
+      } catch (err) {
+        say('bad', err && err.message ? err.message : '비밀번호를 바꾸지 못했습니다.');
+      } finally {
+        pwSave.disabled = false;
+        pwSave.textContent = 'RESET';
+      }
+    });
+
+    del.addEventListener('click', async function () {
+      notice.hidden = true;
+      if (!window.confirm('“' + (member.nickname || member.username) + '” 계정을 지울까요?\n' +
+        '그 회원이 쓴 댓글도 함께 사라지며, 되돌릴 수 없습니다.')) return;
+
+      del.disabled = true;
+      del.textContent = '...';
+      try {
+        await window.DB.deleteAccount(member.id);
+        location.replace('#/admin');
+      } catch (err) {
+        say('bad', err && err.message ? err.message : '계정을 지우지 못했습니다.');
+        del.disabled = false;
+        del.textContent = 'DELETE ACCOUNT';
+      }
+    });
+  }
+
   /* ---------- 등록 화면 ---------- */
 
   function renderAdd() {
@@ -935,13 +1060,16 @@
         return;
       }
       rows.forEach(function (m) {
-        var li = el('li', 'member');
+        var li = el('li');
+        var a = el('a', 'member');
+        a.href = '#/admin/' + encodeURIComponent(m.id);
         var who = el('div', 'member-who');
         who.appendChild(el('span', 'member-nick', m.nickname || ''));
         who.appendChild(el('span', 'member-id', '@' + m.username));
-        li.appendChild(who);
-        li.appendChild(el('span', 'role-tag' + (m.role === 'admin' ? ' is-admin' : ''),
+        a.appendChild(who);
+        a.appendChild(el('span', 'role-tag' + (m.role === 'admin' ? ' is-admin' : ''),
           m.role === 'admin' ? '관리자' : '일반'));
+        li.appendChild(a);
         members.appendChild(li);
       });
     }
@@ -991,6 +1119,8 @@
     if (h === '/add') return { name: 'add' };
     if (h === '/login') return { name: 'login' };
     if (h === '/admin') return { name: 'admin' };
+    m = /^\/admin\/(.+)$/.exec(h);
+    if (m) return { name: 'member', id: decodeURIComponent(m[1]) };
     return { name: 'list' };
   }
 
@@ -1026,7 +1156,8 @@
 
     document.body.dataset.route = r.name;
     var narrow =
-      r.name === 'add' || r.name === 'edit' || r.name === 'login' || r.name === 'admin';
+      r.name === 'add' || r.name === 'edit' || r.name === 'login' ||
+      r.name === 'admin' || r.name === 'member';
     view.className = 'wrap' + (narrow ? ' narrow' : '');
     view.textContent = '';
     if (r.name !== 'track') document.title = 'ummjjutube';
@@ -1040,6 +1171,7 @@
     else if (r.name === 'add') renderAdd();
     else if (r.name === 'login') renderLogin();
     else if (r.name === 'admin') await renderAdmin();
+    else if (r.name === 'member') await renderMember(r.id);
     else await renderList();
 
     watchAnchor();

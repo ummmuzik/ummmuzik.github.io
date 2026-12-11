@@ -141,18 +141,36 @@ supabase link --project-ref goyfjwndvdkgnodnssye
 supabase functions deploy admin-create-user
 ```
 
+함수는 `action` 하나로 네 가지 일을 합니다. 기존에 배포해 두었더라도 회원
+화면(5-3)을 쓰려면 **위 명령으로 한 번 더 배포**해야 합니다.
+
+| action | 하는 일 |
+| --- | --- |
+| 없음 / `create` | 계정 만들기 |
+| `nickname` | 닉네임 바꾸기 |
+| `password` | 비밀번호 새로 정하기 |
+| `delete` | 계정 지우기 (자기 계정은 거절) |
+
 `SUPABASE_URL` / `SUPABASE_ANON_KEY` / `SUPABASE_SERVICE_ROLE_KEY` 는 Supabase 가
 함수에 자동으로 넣어 주므로 따로 설정할 것이 없습니다. 함수 안의 `ALLOWED_ORIGINS`
 에 사이트 주소가 들어 있어야 브라우저가 호출할 수 있습니다(기본값에
 `https://ummmuzik.github.io` 와 로컬 주소가 들어 있습니다).
 
-### 5-3. 계정 만들기
+### 5-3. 계정 만들기·고치기
 
 관리자로 로그인하면 목록 좌측 자물쇠가 관리자 화면으로 이어집니다. 거기서
 아이디·비밀번호·닉네임·역할을 넣어 계정을 만들고 회원 목록을 볼 수 있습니다.
 
-비밀번호 변경·회원 삭제 화면은 아직 없습니다. 필요하면 대시보드의
-Authentication → Users 에서 처리하세요(이때 `profiles` 행도 같이 지워야 합니다).
+회원 줄을 누르면 그 회원 화면(`#/admin/<id>`)으로 들어갑니다. 할 수 있는 일:
+
+| 작업 | 설명 |
+| --- | --- |
+| 닉네임 변경 | `profiles.nickname` 을 바꿉니다. |
+| 비밀번호 초기화 | 새 비밀번호를 정합니다(6자 이상). 본인에게 따로 알려 주세요. |
+| 계정 삭제 | 확인창을 거쳐 지웁니다. 그 회원의 댓글도 함께 사라지고, 등록한 곡은 남되 등록자 이름만 비워집니다. 자기 계정은 지울 수 없습니다. |
+
+셋 다 관리자 키가 있어야 하는 일이라 같은 Edge Function(`admin-create-user`)이
+`action` 으로 처리합니다. 역할(관리자/일반) 바꾸기는 아직 없습니다.
 
 ## 5-4. 프로젝트가 잠들지 않게 (선택)
 
@@ -196,12 +214,13 @@ assets/js/sources.js    유튜브/사운드클라우드 링크 파싱
 assets/js/db.js         Supabase 조회·저장·사진 업로드·회원
 assets/js/auth.js       로그인 상태 (아이디 ↔ 이메일 변환)
 assets/js/player.js     재생 엔진 (유튜브 + 사운드클라우드, 화면과 분리)
-assets/js/app.js        라우터 + 목록·상세·로그인·관리자 화면 + 하단 플레이어
+assets/js/app.js        라우터 + 목록·상세·로그인·관리자·회원 화면 + 하단 플레이어
 assets/js/add.js        등록·수정 화면
 assets/js/comments.js   곡별 댓글 창
 supabase/schema.sql     테이블 + RLS 정책 + covers 버킷 + profiles + comments
 supabase/functions/admin-create-user/
-                        관리자만 호출하는 계정 생성 Edge Function
+                        관리자만 호출하는 계정 Edge Function
+                        (만들기·닉네임·비밀번호·삭제)
 ```
 
 정적 파일은 `?v=` 쿼리로 캐시를 끊습니다. css·js 를 고치면 `index.html` 의 숫자를 올리세요.

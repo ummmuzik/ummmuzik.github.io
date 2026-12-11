@@ -6,16 +6,16 @@
 <title>ummjjutube</title>
 <meta name="description" content="유튜브·사운드클라우드 링크로 모아 듣는 개인 음악 목록">
 <link rel="icon" href="./favicon.ico" sizes="32x32">
-<link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/icon-32.png?v=46">
-<link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/icon-16.png?v=46">
-<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=46">
-<link rel="manifest" href="./manifest.webmanifest?v=46">
+<link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/icon-32.png?v=47">
+<link rel="icon" type="image/png" sizes="16x16" href="./assets/icons/icon-16.png?v=47">
+<link rel="apple-touch-icon" href="./assets/icons/apple-touch-icon.png?v=47">
+<link rel="manifest" href="./manifest.webmanifest?v=47">
 <meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ummjjutube">
-<link rel="stylesheet" href="./assets/css/app.css?v=46">
+<link rel="stylesheet" href="./assets/css/app.css?v=47">
 </head>
 <body data-route="list">
 
@@ -234,6 +234,38 @@
   </div>
 </template>
 
+<template id="tpl-member">
+  <div id="notice" class="notice" hidden></div>
+
+  <section class="admin">
+    <div class="member-head">
+      <h2 class="member-title" id="m-nick-view"></h2>
+      <p class="member-sub"><span id="m-id"></span><span class="role-tag" id="m-role"></span></p>
+    </div>
+
+    <form id="m-nick-form" class="form login-form">
+      <h2 class="sec-title">nickname</h2>
+      <input id="m-nick" class="input flat-input" type="text" placeholder="Nickname" aria-label="닉네임"
+             maxlength="40" required>
+      <button id="m-nick-save" class="btn btn-ink btn-block" type="submit">SAVE</button>
+    </form>
+
+    <form id="m-pw-form" class="form login-form">
+      <h2 class="sec-title">new password</h2>
+      <input id="m-pw" class="input flat-input" type="text" placeholder="New password" aria-label="새 비밀번호"
+             autocomplete="new-password" required>
+      <button id="m-pw-save" class="btn btn-ink btn-block" type="submit">RESET</button>
+    </form>
+
+    <div class="form login-form">
+      <h2 class="sec-title">danger</h2>
+      <button id="m-delete" class="btn btn-danger btn-block" type="button">DELETE ACCOUNT</button>
+      <p class="muted-inline" id="m-delete-note">계정을 지우면 그 회원이 쓴 댓글도 함께 사라집니다.
+        등록한 곡은 남고 등록자 이름만 비워집니다.</p>
+    </div>
+  </section>
+</template>
+
 <template id="tpl-crop">
   <div class="crop-back">
     <div class="crop-sheet" role="dialog" aria-modal="true" aria-label="사진 자르기">
@@ -250,14 +282,14 @@
 </template>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.js"></script>
-<script src="./assets/js/config.js?v=46"></script>
-<script src="./assets/js/sources.js?v=46"></script>
-<script src="./assets/js/db.js?v=46"></script>
-<script src="./assets/js/auth.js?v=46"></script>
-<script src="./assets/js/crop.js?v=46"></script>
-<script src="./assets/js/comments.js?v=46"></script>
-<script src="./assets/js/player.js?v=46"></script>
-<script src="./assets/js/add.js?v=46"></script>
-<script src="./assets/js/app.js?v=46"></script>
+<script src="./assets/js/config.js?v=47"></script>
+<script src="./assets/js/sources.js?v=47"></script>
+<script src="./assets/js/db.js?v=47"></script>
+<script src="./assets/js/auth.js?v=47"></script>
+<script src="./assets/js/crop.js?v=47"></script>
+<script src="./assets/js/comments.js?v=47"></script>
+<script src="./assets/js/player.js?v=47"></script>
+<script src="./assets/js/add.js?v=47"></script>
+<script src="./assets/js/app.js?v=47"></script>
 </body>
 </html>
