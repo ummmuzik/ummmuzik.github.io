@@ -845,11 +845,8 @@
     nick.value = member.nickname || '';
     document.title = (member.nickname || member.username) + ' · ummjjutube';
 
-    if (isMe) {
-      // 자기 계정을 지우면 관리자가 사라진다
-      del.disabled = true;
-      document.getElementById('m-delete-note').textContent = '자기 계정은 여기서 지울 수 없습니다.';
-    }
+    // 자기 계정을 지우면 관리자가 사라진다(서버에서도 거절한다)
+    if (isMe) del.disabled = true;
 
     function say(kind, msg) {
       notice.className = 'notice notice-' + kind;
